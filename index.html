@@ -60,7 +60,8 @@ input,select,textarea{font:16px var(--type);padding:10px;border:1px solid #b9ad9
 #wall{text-align:center}
 #wall small{display:block;font:13px var(--type);color:var(--soft);margin:2px 0 6px}
 #wall article b{font:700 20px var(--serif);color:var(--ink)}
-#music{position:fixed;z-index:10;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--card);border:0;border-radius:99px;padding:11px 16px;font:14px var(--type);cursor:pointer}
+#music,#auto{position:fixed;z-index:10;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--card);border:0;border-radius:99px;padding:11px 16px;font:14px var(--type);cursor:pointer}
+#auto{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 main{padding-bottom:96px!important}
 #deck{position:relative;display:block;width:min(290px,82%);aspect-ratio:4/5.5;margin:22px auto 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #deck figure{position:absolute;inset:0;margin:0;padding:10px 10px 40px;background:var(--frame);box-shadow:0 8px 22px #4a3b2240;transition:transform .55s cubic-bezier(.3,1.3,.5,1),opacity .4s}
@@ -162,6 +163,7 @@ main{padding-bottom:96px!important}
 </section>
 <section><h2>We can't wait to celebrate with you</h2></section>
 </main>
+<button id="auto" type="button" aria-pressed="false">&#8595; Auto scroll: Off</button>
 <button id="music" type="button" aria-pressed="false">♪ Play music</button>
 <script>
 const DB="https://tony-evo-default-rtdb.firebaseio.com"; // Firebase Realtime Database URL
@@ -222,6 +224,12 @@ function music(play){unmute(play);if(!ac){const C=window.AudioContext||window.we
 on=play;if(play){ac.resume();plan()}else ac.suspend();
 $("music").textContent=play?"❚❚ Pause music":"♪ Play music";$("music").setAttribute("aria-pressed",play)}
 $("music").onclick=()=>music(!on);
+var asOn=false,asLast=0,asAcc=0;
+function asSet(v){asOn=v;$("auto").textContent=v?"❚❚ Auto scroll: On":"↓ Auto scroll: Off";$("auto").setAttribute("aria-pressed",v);if(v){asLast=0;asAcc=0;requestAnimationFrame(asTick)}}
+function asTick(t){if(!asOn)return;if(asLast){asAcc+=(t-asLast)*0.045;var d=Math.floor(asAcc);if(d>0){asAcc-=d;scrollBy({top:d,behavior:"instant"})}}asLast=t;
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-2){asSet(false);return}requestAnimationFrame(asTick)}
+$("auto").onclick=()=>asSet(!asOn);
+["wheel","touchmove","keydown"].forEach(function(e){addEventListener(e,function(){if(asOn)asSet(false)},{passive:true})});
 </script><style>
 #cover{position:fixed;inset:0;z-index:20;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:30px;padding:20px;background:radial-gradient(circle at 50% 38%,#fff7e6,#f2d9d3 55%,#d9a7a5);transition:opacity .8s,transform .8s}
 #cover.gone{opacity:0;transform:scale(1.15);pointer-events:none}
